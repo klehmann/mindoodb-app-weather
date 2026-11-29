@@ -26,6 +26,33 @@ viewport events, and responsive embedding.
   partly-cloudy / cloudy / rain / snow / storm, day or night).
 - Adapts to the tile size Haven reports via `onViewportChange`:
   narrow → single card with dots, wider → 2–4 cards at a time.
+- Offers tools to AI agents through Haven (WebMCP), so an assistant can
+  answer "What's the weather in Dresden tomorrow?" (see below).
+
+## Tools for AI agents
+
+When the user allows agent access in Haven, the app registers four tools
+(Haven prefixes them with `weather_`):
+
+| Tool | What it does |
+| --- | --- |
+| `weather_get_context` | The cards in the app, the one on screen, the units |
+| `weather_locations_search` | Look up places by name, e.g. to tell "Frankfurt am Main" from "Frankfurt (Oder)" |
+| `weather_forecast_get` | Current conditions and up to 10 days of forecast (optionally hourly) for a name, coordinates or the card on screen; `date` takes `today`, `tomorrow` or `YYYY-MM-DD` |
+| `weather_location_show` | Scroll to a place's card, or add one until the app restarts |
+
+The tools live in `src/features/agent/weatherAgentTools.ts` (plain objects,
+unit-tested with fakes) and are registered by `useWeatherAgentTools.ts`.
+What agents learn before opening the app is the `agent` block in
+`public/haven-app.json` plus `public/agent/agent.en.md`;
+`agentProfile.test.ts` keeps both in step with the tools.
+
+To try them without Haven, open `/__haven-test/` from `pnpm dev` and run in
+the browser console:
+
+```js
+await __havenTestHost.agent.call("weather_forecast_get", { location: "Dresden", date: "tomorrow" });
+```
 
 ## App parameters
 
@@ -124,6 +151,7 @@ src/
 ├── App.vue                       # shell: background + carousel
 ├── app/                          # composables: SDK session, orchestrator
 ├── features/
+│   ├── agent/                    # tools for AI agents (WebMCP) + their registration
 │   ├── carousel/                 # Swiper wrapper + pagination
 │   ├── card/                     # LocationCard + sub-components
 │   │   └── info/                 # InfoGrid + info tiles

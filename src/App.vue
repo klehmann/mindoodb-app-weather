@@ -49,6 +49,7 @@
         v-else
         :tiles="tiles"
         :viewport-width="viewportWidth"
+        :focus-request="focusRequest"
         @update:active-index="onActiveIndexChange"
       >
         <template #default="{ tile }">
@@ -85,6 +86,7 @@ import ErrorCard from "@/features/error/ErrorCard.vue";
 import WeatherBackground from "@/features/background/WeatherBackground.vue";
 import LoadingDots from "@/shared/components/LoadingDots.vue";
 import { useWeatherAppUpdate } from "@/pwa/appUpdate";
+import { useWeatherAgentTools } from "@/features/agent/useWeatherAgentTools";
 import { detectLocale, isAppLocale, type AppLocale } from "@/i18n";
 import type { GeocodingErrorKind } from "@/services/geocoding";
 
@@ -101,7 +103,8 @@ const appLocale = computed<AppLocale>({
 });
 
 const app = useWeatherApp(appLocale);
-const { tiles, units, session, start } = app;
+const { tiles, units, session, start, focusRequest } = app;
+useWeatherAgentTools(app);
 const { viewport, connectError, hostLocale } = session;
 
 // Follow Haven's UI language (launch context + live `onLocaleChange`).
@@ -135,7 +138,8 @@ function errorDetail(kind: GeocodingErrorKind, status?: number): string {
   return "";
 }
 
-const activeIndex = ref(0);
+// Shared with the agent tools (`weather_get_context`).
+const activeIndex = app.activeIndex;
 
 function onActiveIndexChange(index: number) {
   activeIndex.value = index;

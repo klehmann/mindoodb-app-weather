@@ -12,6 +12,142 @@
     "https://geocoding-api.open-meteo.com/*",
     "https://air-quality-api.open-meteo.com/*"
   ],
+  "agentToolPrefix": "weather",
+  "agent": {
+    "summary": {
+      "en": "Weather forecasts from the free Open-Meteo service: agents look up places, read current conditions and the forecast for up to 10 days, and show a place as a card in the app.",
+      "de": "Wettervorhersagen vom kostenlosen Dienst Open-Meteo: Agenten suchen Orte, lesen das aktuelle Wetter und die Vorhersage für bis zu 10 Tage und zeigen einen Ort als Karte in der App.",
+      "es": "Previsiones meteorológicas del servicio gratuito Open-Meteo: los agentes buscan lugares, leen el tiempo actual y la previsión de hasta 10 días y muestran un lugar como tarjeta en la app.",
+      "fr": "Prévisions météo du service gratuit Open-Meteo : les agents recherchent des lieux, lisent la météo actuelle et les prévisions jusqu’à 10 jours, et affichent un lieu sous forme de carte dans l’app.",
+      "it": "Previsioni meteo dal servizio gratuito Open-Meteo: gli agenti cercano luoghi, leggono il meteo attuale e le previsioni fino a 10 giorni e mostrano un luogo come scheda nell’app.",
+      "nb": "Værmeldinger fra den gratis tjenesten Open-Meteo: agenter søker opp steder, leser været nå og prognosen for opptil 10 dager, og viser et sted som et kort i appen.",
+      "nl": "Weersverwachtingen van de gratis dienst Open-Meteo: agents zoeken plaatsen op, lezen het huidige weer en de verwachting voor maximaal 10 dagen en tonen een plaats als kaart in de app.",
+      "pl": "Prognozy pogody z darmowej usługi Open-Meteo: agenci wyszukują miejsca, odczytują bieżącą pogodę i prognozę na maksymalnie 10 dni oraz pokazują miejsce jako kartę w aplikacji."
+    },
+    "capabilities": [
+      {
+        "id": "forecast",
+        "title": {
+          "en": "Read the weather and forecast for any place",
+          "de": "Wetter und Vorhersage für jeden Ort abrufen",
+          "es": "Consultar el tiempo y la previsión de cualquier lugar",
+          "fr": "Consulter la météo et les prévisions de n’importe quel lieu",
+          "it": "Leggere meteo e previsioni di qualsiasi luogo",
+          "nb": "Hente været og prognosen for et hvilket som helst sted",
+          "nl": "Het weer en de verwachting voor elke plaats opvragen",
+          "pl": "Sprawdzać pogodę i prognozę dla dowolnego miejsca"
+        },
+        "tools": [
+          "get_context",
+          "locations_search",
+          "forecast_get"
+        ]
+      },
+      {
+        "id": "show",
+        "title": {
+          "en": "Show a place in the app",
+          "de": "Einen Ort in der App anzeigen",
+          "es": "Mostrar un lugar en la app",
+          "fr": "Afficher un lieu dans l’app",
+          "it": "Mostrare un luogo nell’app",
+          "nb": "Vise et sted i appen",
+          "nl": "Een plaats in de app tonen",
+          "pl": "Pokazywać miejsce w aplikacji"
+        },
+        "tools": [
+          "location_show"
+        ]
+      }
+    ],
+    "examples": {
+      "en": [
+        "What's the weather in Dresden tomorrow?",
+        "Will it rain in Berlin this weekend?",
+        "How warm will it be in Singapore over the next five days?",
+        "Show me the weather in Paris"
+      ],
+      "de": [
+        "Wie ist das Wetter in Dresden morgen?",
+        "Regnet es am Wochenende in Berlin?",
+        "Wie warm wird es in den nächsten fünf Tagen in Singapur?",
+        "Zeig mir das Wetter in Paris"
+      ],
+      "es": [
+        "¿Qué tiempo hará mañana en Dresde?",
+        "¿Lloverá en Berlín este fin de semana?",
+        "¿Qué temperatura hará en Singapur los próximos cinco días?",
+        "Muéstrame el tiempo en París"
+      ],
+      "fr": [
+        "Quel temps fera-t-il demain à Dresde ?",
+        "Va-t-il pleuvoir à Berlin ce week-end ?",
+        "Quelle chaleur fera-t-il à Singapour ces cinq prochains jours ?",
+        "Montre-moi la météo à Paris"
+      ],
+      "it": [
+        "Che tempo farà domani a Dresda?",
+        "Pioverà a Berlino questo fine settimana?",
+        "Quanto farà caldo a Singapore nei prossimi cinque giorni?",
+        "Mostrami il meteo di Parigi"
+      ],
+      "nb": [
+        "Hvordan blir været i Dresden i morgen?",
+        "Blir det regn i Berlin i helgen?",
+        "Hvor varmt blir det i Singapore de neste fem dagene?",
+        "Vis meg været i Paris"
+      ],
+      "nl": [
+        "Wat voor weer wordt het morgen in Dresden?",
+        "Gaat het dit weekend regenen in Berlijn?",
+        "Hoe warm wordt het de komende vijf dagen in Singapore?",
+        "Laat me het weer in Parijs zien"
+      ],
+      "pl": [
+        "Jaka będzie jutro pogoda w Dreźnie?",
+        "Czy w ten weekend będzie padać w Berlinie?",
+        "Jak ciepło będzie w Singapurze przez najbliższe pięć dni?",
+        "Pokaż mi pogodę w Paryżu"
+      ]
+    },
+    "limits": {
+      "en": [
+        "Forecasts reach 10 days ahead; no historical weather",
+        "A card added by an agent stays until the app restarts; the configured locations are set in Haven's launch parameters"
+      ],
+      "de": [
+        "Vorhersagen reichen 10 Tage voraus; kein Wetter aus der Vergangenheit",
+        "Eine vom Agenten hinzugefügte Karte bleibt bis zum Neustart der App; die festen Orte stellst du in den Startparametern in Haven ein"
+      ],
+      "es": [
+        "Las previsiones llegan a 10 días; no hay datos meteorológicos pasados",
+        "Una tarjeta añadida por un agente se mantiene hasta que se reinicia la app; los lugares fijos se configuran en los parámetros de inicio de Haven"
+      ],
+      "fr": [
+        "Les prévisions vont jusqu’à 10 jours ; pas de météo passée",
+        "Une carte ajoutée par un agent reste jusqu’au redémarrage de l’app ; les lieux fixes se configurent dans les paramètres de lancement de Haven"
+      ],
+      "it": [
+        "Le previsioni arrivano a 10 giorni; nessun dato meteo passato",
+        "Una scheda aggiunta da un agente resta fino al riavvio dell’app; i luoghi fissi si impostano nei parametri di avvio di Haven"
+      ],
+      "nb": [
+        "Prognosene går 10 dager frem; ikke vær fra fortiden",
+        "Et kort som en agent legger til, blir værende til appen starter på nytt; de faste stedene stiller du inn i startparameterne i Haven"
+      ],
+      "nl": [
+        "Verwachtingen reiken 10 dagen vooruit; geen weer uit het verleden",
+        "Een kaart die een agent toevoegt, blijft tot de app opnieuw start; de vaste plaatsen stel je in bij de startparameters in Haven"
+      ],
+      "pl": [
+        "Prognozy sięgają 10 dni naprzód; brak danych o pogodzie z przeszłości",
+        "Karta dodana przez agenta zostaje do ponownego uruchomienia aplikacji; stałe miejsca ustawiasz w parametrach uruchomienia w Haven"
+      ]
+    },
+    "guide": {
+      "en": "agent/agent.en.md"
+    }
+  },
   "launchParameters": {
     "locations": "New York City;Berlin;Singapore",
     "units": "metric",

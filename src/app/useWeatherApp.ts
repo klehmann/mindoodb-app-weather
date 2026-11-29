@@ -17,7 +17,7 @@
  * @module app/useWeatherApp
  */
 import type { AppLocale } from "@/i18n";
-import { computed, reactive, ref, watch, type Ref } from "vue";
+import { computed, reactive, ref, watch, type ComputedRef, type Ref } from "vue";
 
 import type { AirQualitySnapshot, LocationForecast, ResolvedLocation } from "@/domain/types";
 import { parseLaunchParams, type Units } from "@/services/launchParams";
@@ -27,6 +27,7 @@ import { useHavenSession } from "@/app/useHavenSession";
 import { useLocations } from "@/app/useLocations";
 import { useAutoRefresh } from "@/app/useAutoRefresh";
 import type { GeocodingErrorKind } from "@/services/geocoding";
+import type { LocationState } from "@/app/useLocations";
 
 /** Per-location tile view model consumed by the UI. */
 export type LocationTile =
@@ -62,6 +63,20 @@ export interface UseWeatherAppState {
   session: ReturnType<typeof useHavenSession>;
   /** Active slide index owned by the carousel; exposed so background can react to it. */
   activeIndex: Ref<number>;
+  /** Set by `showLocation`; the carousel scrolls to `index` whenever this changes. */
+  focusRequest: Ref<{ index: number; seq: number } | null>;
+  /**
+   * Scroll to the card for `location`, adding one for this launch when no card
+   * shows that place. Used by the agent tools (`weather_location_show`).
+   */
+  showLocation: (location: ResolvedLocation) => { index: number; added: boolean };
+  /** Cards added by `showLocation` (not in the launch parameters). */
+  temporaryQueries: ComputedRef<Set<string>>;
+}
+
+/** Same place if within about 5 km: geocoder hits for one city differ by a few hundred metres. */
+function samePlace(a: ResolvedLocation, b: ResolvedLocation) {
+  return Math.abs(a.latitude - b.latitude) < 0.05 && Math.abs(a.longitude - b.longitude) < 0.05;
 }
 
 export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
@@ -71,8 +86,17 @@ export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
   const refreshIntervalMinutes = ref<number>(0);
   const queries = ref<string[]>([]);
   const activeIndex = ref(0);
+  const focusRequest = ref<{ index: number; seq: number } | null>(null);
+  // Places an agent asked to see (`showLocation`): already resolved, so they
+  // skip the geocoder, and they are not saved anywhere.
+  const extraLocations = ref<ResolvedLocation[]>([]);
 
   const locations = useLocations(queries, locale);
+  const entries = computed<LocationState[]>(() => [
+    ...locations.entries.value,
+    ...extraLocations.value.map((location) => ({ query: location.query, status: "resolved" as const, location })),
+  ]);
+  const temporaryQueries = computed(() => new Set(extraLocations.value.map((location) => location.query)));
 
   // Forecast + air-quality state, keyed by query string. We intentionally
   // use a keyed map (rather than parallel arrays) so reordering or
@@ -94,7 +118,7 @@ export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
   }
 
   function getResolvedLocation(query: string): ResolvedLocation | null {
-    const entry = locations.entries.value.find((e) => e.query === query);
+    const entry = entries.value.find((e) => e.query === query);
     return entry?.status === "resolved" ? entry.location : null;
   }
 
@@ -130,7 +154,7 @@ export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
   }
 
   async function refreshAll() {
-    await Promise.all(queries.value.map((query) => refreshOne(query)));
+    await Promise.all(entries.value.map((entry) => refreshOne(entry.query)));
   }
 
   async function start() {
@@ -158,7 +182,7 @@ export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
   // Using a watch keeps the behaviour reactive if the query list changes
   // at runtime (e.g. after Haven re-launches the app with new params).
   watch(
-    () => locations.entries.value.map((e) => ({ query: e.query, status: e.status })),
+    () => entries.value.map((e) => ({ query: e.query, status: e.status })),
     (current, previous) => {
       const previouslyResolved = new Set(
         (previous ?? []).filter((e) => e.status === "resolved").map((e) => e.query),
@@ -180,7 +204,7 @@ export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
   useAutoRefresh(refreshIntervalMinutes, refreshAll);
 
   const tiles = computed<LocationTile[]>(() =>
-    locations.entries.value.map<LocationTile>((entry) => {
+    entries.value.map<LocationTile>((entry) => {
       if (entry.status === "pending") {
         return { kind: "loading", query: entry.query };
       }
@@ -206,6 +230,26 @@ export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
     }),
   );
 
+  function showLocation(location: ResolvedLocation) {
+    const wanted = location.query.trim().toLowerCase();
+    let index = entries.value.findIndex(
+      (entry) =>
+        entry.status === "resolved" &&
+        (samePlace(entry.location, location) || entry.query.trim().toLowerCase() === wanted),
+    );
+    const added = index < 0;
+    if (added) {
+      // A unique key: bags and slides are keyed by query.
+      const taken = new Set(entries.value.map((entry) => entry.query));
+      let query = location.displayName;
+      for (let n = 2; taken.has(query); n += 1) query = `${location.displayName} (${n})`;
+      extraLocations.value = [...extraLocations.value, { ...location, query }];
+      index = entries.value.length - 1;
+    }
+    focusRequest.value = { index, seq: (focusRequest.value?.seq ?? 0) + 1 };
+    return { index, added };
+  }
+
   return {
     locale,
     units,
@@ -215,5 +259,8 @@ export function useWeatherApp(locale: Ref<AppLocale>): UseWeatherAppState {
     refreshAll,
     session,
     activeIndex,
+    focusRequest,
+    showLocation,
+    temporaryQueries,
   };
 }

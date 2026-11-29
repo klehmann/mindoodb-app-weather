@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { Keyboard, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/vue";
 import type { Swiper as SwiperInstance } from "swiper";
@@ -44,6 +44,8 @@ import "swiper/css/pagination";
 const props = defineProps<{
   tiles: LocationTile[];
   viewportWidth: number | null;
+  /** Scroll to `index` whenever this object changes (agent `location_show`). */
+  focusRequest?: { index: number; seq: number } | null;
 }>();
 
 const emit = defineEmits<{
@@ -89,6 +91,18 @@ function onSwiper(swiper: SwiperInstance) {
 function onActiveIndexChange(swiper: SwiperInstance) {
   emit("update:activeIndex", swiper.activeIndex);
 }
+
+watch(
+  () => props.focusRequest,
+  async (request) => {
+    if (!request) return;
+    // A card added just now becomes a slide on the next render.
+    await nextTick();
+    if (!instance) return;
+    instance.update();
+    instance.slideTo(Math.min(request.index, props.tiles.length - 1));
+  },
+);
 
 watch(slidesPerView, (value) => {
   if (instance) {
